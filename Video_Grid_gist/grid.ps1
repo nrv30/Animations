@@ -1,5 +1,5 @@
 <#
-This script takes an even number of videos with the same size and combines
+This script takes an non-prime number of videos with the same size and combines
 Them into a grid using the ffmpeg xstack filter. It also combines their audios
 with the amix filter. It also loops until the longest video ends
 #>
