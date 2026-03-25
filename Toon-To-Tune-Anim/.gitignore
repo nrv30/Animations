@@ -1,6 +1,8 @@
-*.Makefile
+Makefile
 *.bmp
 *.exe
 *.md
 Click-Track
 output
+stb_ds.h
+test.c
