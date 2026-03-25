@@ -1,0 +1,6 @@
+*.Makefile
+*.bmp
+*.exe
+*.md
+Click-Track
+output
