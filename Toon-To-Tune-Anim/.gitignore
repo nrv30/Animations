@@ -1,7 +1,7 @@
 Makefile
 *.bmp
 *.exe
-*.md
+approach.md
 Click-Track
 output
 stb_ds.h
