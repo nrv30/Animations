@@ -8,6 +8,7 @@ enum PHASE {
 
 JSONObject rules;
 JSONArray rule;
+int ruleLength;
 int cells;
 int maxGens;
 BitSet[] rows;
@@ -27,6 +28,7 @@ void setup() {
   textSize(128);
   
   rules = loadJSONObject("output.json");
+  ruleLength = rules.getInt("length"); //<>//
   cells = width / 10;
   maxGens = height / 10;
   
@@ -64,6 +66,7 @@ void draw() {
       text("Rule " + ruleCount, 40, 120);
     }
   }
+  saveFrame("output/#####.tga");
 }
 
 void step() { //<>//
@@ -103,8 +106,9 @@ void renderAutomata() {
 
 void moveNext() { //<>//
   ruleCount++;
-  if (ruleCount >= 256)
-    noLoop();
+  if (ruleCount >= ruleLength) {
+    exit();
+  }
     
   rule = rules.getJSONArray(nf(ruleCount));
   currIdx = genCount = 0;
