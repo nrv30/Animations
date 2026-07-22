@@ -23,7 +23,6 @@ PHASE phase;
 void setup() {
   frameRate(24);
   size(1400, 600);
-  // background(0xFF00FFFF);
   noStroke();
   textSize(128);
   
@@ -35,13 +34,12 @@ void setup() {
   for (int i = 0; i < maxGens; ++i) {
     rows[i] = new BitSet(cells);
   }
-  ruleCount = 29;
+  ruleCount = -1;
   
   automataTimer = new Timer(60); // 2.5 s
-  waitTimer     = new Timer(24); // 0.5 s 
+  waitTimer     = new Timer(24); // 1 s 
 
   phase = PHASE.NONE;
-  // moveNext();
 }
 
 void draw() {
@@ -71,7 +69,6 @@ void draw() {
 void step() { //<>//
   for (int cell = 1; cell < cells-1; ++cell) {
     if (!first) {
-      // if (prevIdx == -1) return;
       boolean p = rows[prevIdx].get(cell - 1);
       boolean q = rows[prevIdx].get(cell);
       boolean r = rows[prevIdx].get(cell + 1);
