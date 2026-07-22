@@ -7,27 +7,28 @@ int gens;
 BitSet prev;
 BitSet curr;
 boolean first;
+int ruleCount;
 
-void setup() 
+void setup()
 {
   size(1400, 600);
   background(0xFF00FFFF);
   noStroke();
   rules = loadJSONObject("output.json");
-  rule = rules.getJSONArray("90");
   cells = width / 10;
   gens = height / 10;
   prev = new BitSet();
   curr = new BitSet(cells);
-  curr.set(cells / 2); // set the middle cell to true
   first = true;
+  ruleCount = 0;
+  seed();
 }
 
 void draw() 
 {
-
-  if (frameCount > gens) {
-    noLoop();
+  if ((frameCount % gens) == 0) {
+    // noLoop();
+    seed();
   }
 
   for (int i = 1; i < cells-1; ++i) {
@@ -52,9 +53,21 @@ void draw()
     else {
       fill(0xFF00FFFF);
     }
-    rect(i*10, frameCount*10, 10, 10);
+    rect(i*10, (frameCount % gens) *10, 10, 10);
   }
   first = false;
   prev = (BitSet)curr.clone();
   curr.clear();
+}
+
+void seed()  //<>//
+{
+  println("reached here");
+  ruleCount++;
+  if (ruleCount >= 256)
+    noLoop();
+  rule = rules.getJSONArray(nf(ruleCount));
+  curr.clear();
+  curr.set(cells / 2); // set the middle cell to true
+  first = true;
 }

@@ -1,7 +1,7 @@
 import json
 
 data = {}
-for i in range(91):
+for i in range(256):
     # Source - https://stackoverflow.com/a/10411108 - for formatting int as binary
     data[i] = list(reversed(list(map(int, '{0:08b}'.format(i)))))
 
