@@ -1,36 +1,35 @@
 import java.util.BitSet;
 
-size(1400, 600);
-background(0xFF00FFFF);
+JSONObject rules;
+JSONArray rule;
+int cells;
+int gens;
+BitSet prev;
+BitSet curr;
+boolean first;
 
-noStroke();
+void setup() 
+{
+  size(1400, 600);
+  background(0xFF00FFFF);
+  noStroke();
+  rules = loadJSONObject("output.json");
+  rule = rules.getJSONArray("90");
+  cells = width / 10;
+  gens = height / 10;
+  prev = new BitSet();
+  curr = new BitSet(cells);
+  curr.set(cells / 2); // set the middle cell to true
+  first = true;
+}
 
-int width = 1400; // you have to make it really wide for some reason
-int height = 600;
+void draw() 
+{
 
-JSONObject rules = loadJSONObject("output.json");
-JSONArray rule = rules.getJSONArray("90");
+  if (frameCount > gens) {
+    noLoop();
+  }
 
-//for (int i = 0; i < rule.size(); ++i) {
-//  println("Rule at i is " + rule.get(i));
-//  if ((int)rule.get(i) == 1) {
-//    println("found");
-//  }
-//}
-
-//exit();
-
-int cells = width / 10;
-int gens = height / 10;
-
-BitSet prev = new BitSet();
-BitSet curr = new BitSet(cells);
-
-curr.set(cells / 2); // set the middle cell to true
-boolean first = true;
-
-for (int j = 0; j < gens; ++j) {
-  // println("-------------------------");
   for (int i = 1; i < cells-1; ++i) {
     
     if (!first) {
@@ -42,14 +41,8 @@ for (int j = 0; j < gens; ++j) {
       idx += p ? 4 : 0;
       idx += q ? 2 : 0;
       idx += r ? 1 : 0;
-      
-      int pnum = p ? 1 : 0;
-      int qnum =  q ? 1 : 0;
-      int rnum = r ? 1 : 0;
-      // System.out.printf("i: %d, p: %d, q: %d, r: %d, -> idx: %d\n", i, pnum, qnum, rnum, idx);
-      // boolean expr = p | q | r;
-      boolean next = (int)rule.get(idx) == 1 ? true : false;
-              
+
+      boolean next = (int)rule.get(idx) == 1 ? true : false;        
       curr.set(i, next);
     }
     
@@ -59,14 +52,9 @@ for (int j = 0; j < gens; ++j) {
     else {
       fill(0xFF00FFFF);
     }
-    rect(i*10, j*10, 10, 10);
+    rect(i*10, frameCount*10, 10, 10);
   }
-  println("-------------------------");
   first = false;
   prev = (BitSet)curr.clone();
   curr.clear();
 }
-
-noLoop();
-
-// saveFrame("f_254.png");
