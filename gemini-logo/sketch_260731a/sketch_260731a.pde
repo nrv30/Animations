@@ -1,9 +1,6 @@
 enum PHASE {
   INIT,
-  FLOWER,
-  ELL,
-  HEX,
-  CIRCLE
+  OTHER,
 };
 
 PHASE phase = PHASE.INIT;
@@ -23,7 +20,7 @@ color darkGray = color(73, 73, 73);
 void setup() {
   pixelDensity(1);
   frameRate(fps);
-  size(800, 800, P2D);
+  size(1000, 1000, P2D);
     
   shapes = new PShape[4];
   int shapesCounter = 0;
@@ -106,8 +103,8 @@ void draw() {
     }
     tweenShape.endShape(); //<>//
     tweenShape.rotate(t1*TWO_PI);
-      
     shape(tweenShape, 0, 0);
+    
     copyShape(astroid, astroidCopy, 0xFFFFFFFF);
     shape(astroidCopy, 0, 0);
     
@@ -119,7 +116,8 @@ void draw() {
     spinTimer.updateTimer();
   } else {
     float t = (float)initTimer.framesElapsed / initTimer.maxFrames; //<>//
-    t = pow(t, 2);
+    // https://easings.net/#easeOutSine
+    t = sin((t * PI) / 2);
     PShape flower = createShape();
     
     flower.beginShape();
@@ -134,7 +132,7 @@ void draw() {
     shape(astroidCopy, 0, 0);
     
     if (initTimer.updateTimer()) {
-      phase = PHASE.FLOWER;
+      phase = PHASE.OTHER;
     }
   }  
   popMatrix();
