@@ -20,7 +20,7 @@ color darkGray = color(73, 73, 73);
 void setup() {
   pixelDensity(1);
   frameRate(fps);
-  size(1000, 1000, P2D);
+  size(854, 480, P2D);
     
   shapes = new PShape[4];
   int shapesCounter = 0;
@@ -86,28 +86,28 @@ void draw() {
   translate(width/2, height/2);
   scale(-1, -1);
   
+  PShape tweenShape = createShape(GROUP);
+  PShape backShape = createShape();
   PShape astroidCopy = createShape();
+
   if (phase != PHASE.INIT) {
     float t = (float)tweenTimer.framesElapsed / tweenTimer.maxFrames;
     float t1 = (float)spinTimer.framesElapsed / spinTimer.maxFrames;
     
-    PShape tweenShape = createShape();
-    tweenShape.beginShape();
-    tweenShape.fill(blue);
+    backShape.beginShape();
+    backShape.fill(blue);
     for (int i = 0; i < shapes[currShape].getVertexCount(); ++i) {
       PVector start = shapes[currShape].getVertex(i);
       PVector end = shapes[currShape + 1].getVertex(i);
       float x = lerp(start.x, end.x, t);
       float y = lerp(start.y, end.y, t);
-      tweenShape.vertex(x, y);
+      backShape.vertex(x, y);
     }
-    tweenShape.endShape(); //<>//
-    tweenShape.rotate(t1*TWO_PI);
-    shape(tweenShape, 0, 0);
+    backShape.endShape(); //<>//
+    backShape.rotate(t1*TWO_PI);
     
     copyShape(astroid, astroidCopy, 0xFFFFFFFF);
-    shape(astroidCopy, 0, 0);
-    
+        
     if (tweenTimer.updateTimer()) {
       currShape++;
     }
@@ -115,26 +115,28 @@ void draw() {
       noLoop();
     spinTimer.updateTimer();
   } else {
-    float t = (float)initTimer.framesElapsed / initTimer.maxFrames; //<>//
     // https://easings.net/#easeOutSine
+    float t = (float)initTimer.framesElapsed / initTimer.maxFrames; //<>//
     t = sin((t * PI) / 2);
-    PShape flower = createShape();
     
-    flower.beginShape();
-    flower.fill(blue);
-    drawFlower(flower, lerp(0, circleMaxRadius, t), samples);
-    flower.endShape();
-    shape(flower);
+    backShape.beginShape();
+    backShape.fill(blue);
+    drawFlower(backShape, lerp(0, circleMaxRadius, t), samples);
+    backShape.endShape();
     
     color c = lerpColor(darkGray, 0xFFFFFFFF, t);
     copyShape(astroid, astroidCopy, c);
     astroidCopy.rotate(t*PI);
-    shape(astroidCopy, 0, 0);
     
     if (initTimer.updateTimer()) {
       phase = PHASE.OTHER;
     }
-  }  
+  } 
+  
+  tweenShape.addChild(backShape);
+  tweenShape.addChild(astroidCopy);
+  shape(tweenShape);
+
   popMatrix();
 }
 
