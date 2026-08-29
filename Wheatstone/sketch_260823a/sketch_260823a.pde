@@ -5,7 +5,7 @@ enum AnimPhase {
   TO_SQUARE,
   TO_DIAMOND,
   DIAGRAM_OUTER,
-  DETAILS,
+  RESISTORS,
 };
 
 int fps = 24;
@@ -22,7 +22,7 @@ Timer titleFadeTimer = new Timer(2*fps);
 Timer tosquareTimer = new Timer(2*fps);
 Timer toDiamondTimer = new Timer(1*fps);
 Timer diagramOuterTimer = new Timer(2*fps);
-Timer detailsTimer = new Timer(1*fps);
+Timer resistorsTimer = new Timer(1*fps);
 Box titleBox;
 Box square;
 //Box bridgeDiamond;
@@ -157,7 +157,7 @@ void draw() {
       // rect(top.x-1.5*hyp, top.y-50, 1.5*hyp, hyp+2*50);
       popMatrix();
     }else if (diagramOuterTimer.status == TimerStatus.DONE) {
-          phase = AnimPhase.DETAILS;
+          phase = AnimPhase.RESISTORS;
           //noLoop();
       }
       
@@ -174,21 +174,21 @@ void draw() {
       diagramOuterTimer.update();
     } break;
     
-    case DETAILS: {
-      if (detailsTimer.status == TimerStatus.DONE) {
+    case RESISTORS: {
+      if (resistorsTimer.status == TimerStatus.DONE) {
           noLoop();
       }
       
-      float t = detailsTimer.getPercentElapsed();
+      float t = resistorsTimer.getPercentElapsed();
       // float alpha = 255*(1.0-t);
       //fill(0, 0, 0, alpha);
       //fill(0xFF000000);
       // can we stroke with an alpha?
       // I think it would be better do an animation of the creation of the resistors
-      drawCircuit(diamond, outerWires);
+      drawCircuit(diamond, outerWires, t);
       //popStyle();
       
-      detailsTimer.update();
+      resistorsTimer.update();
     } break;
     
     default: break;
@@ -198,7 +198,8 @@ void draw() {
 }
 
 
-void drawCircuit(PShape diamond, Box outerWires) {
+void drawCircuit(PShape diamond, Box outerWires, float t) {
+  pushStyle();
   float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33; //<>//
   float shortSide = longSide*0.33;
   
@@ -207,8 +208,18 @@ void drawCircuit(PShape diamond, Box outerWires) {
   translate(width/2, height/2); 
   rect(outerWires.x1, outerWires.y1, outerWires.x2 - outerWires.x1, outerWires.y2 - outerWires.y1);
   
-  rotate(PI/4);
+  // draw lines the terminals of the battery
+  float termX = outerWires.x1;
+  float termY = lerp(outerWires.y1, outerWires.y2, 0.5);
+  strokeWeight(6);
+  float yPad = 10;
+  float xOffset = 50;
+  line(termX - xOffset, termY - yPad, lerp(termX - xOffset, termX + xOffset, t), termY - yPad);
+  line(termX - xOffset*0.5, termY + yPad, lerp(termX - xOffset*0.5, termX + xOffset*0.5, t), termY + yPad);
+  popStyle();
+  
   pushStyle();
+  rotate(PI/4);
   stroke(lightBlue);
   shape(diamond);
 
@@ -223,11 +234,11 @@ void drawCircuit(PShape diamond, Box outerWires) {
     if(curr.x == next.x) {
       float x = curr.x;
       float y = lerp(curr.y, next.y, 0.5);
-      rect(x - shortSide*0.5, y-longSide*0.5, shortSide, longSide);
+      rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
     } else {
       float x = lerp(curr.x, next.x, 0.5);
       float y = curr.y;
-      rect(x - longSide*0.5, y-shortSide*0.5, longSide, shortSide);
+      rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
     }
   }
   
@@ -241,7 +252,7 @@ void drawCircuit(PShape diamond, Box outerWires) {
   stroke(lightBlue);
   pushMatrix();
   rotate(-PI/4);
-  rect(x - longSide*0.5, y-shortSide*0.5, longSide, shortSide);
+  rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
   popMatrix();
   
   popStyle();
