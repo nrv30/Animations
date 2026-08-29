@@ -5,11 +5,14 @@ enum AnimPhase {
   TO_SQUARE,
   TO_DIAMOND,
   DIAGRAM_OUTER,
+  DETAILS,
 };
 
 int fps = 24;
 // color c = color(255, 198, 0, 255);
 color lightGray = 150; 
+color yellow = color(255, 198, 0, 255);
+color lightBlue = #70ACE1;
 
 AnimPhase phase;
 String introMessage;
@@ -18,13 +21,14 @@ Timer titleTimer = new Timer(2*fps);
 Timer titleFadeTimer = new Timer(2*fps);
 Timer tosquareTimer = new Timer(2*fps);
 Timer toDiamondTimer = new Timer(1*fps);
-Timer diagramOuterTimer = new Timer(1*fps);
+Timer diagramOuterTimer = new Timer(2*fps);
+Timer detailsTimer = new Timer(1*fps);
 Box titleBox;
 Box square;
 //Box bridgeDiamond;
 // PShape circuitOuterLines;
 PShape diamond;
-Box circuitLines;
+Box outerWires;
 
 
 void setup() {
@@ -37,7 +41,7 @@ void setup() {
 void draw() {
   background(0xFF151515);
   // setStroke(color(255, 198, 0, 255));
-   stroke(255, 198, 0, 255);
+   stroke(yellow);
    strokeWeight(4);
   switch (phase) {
     case TITLEBOX: {
@@ -102,7 +106,7 @@ void draw() {
       }
       
       if (tosquareTimer.status == TimerStatus.DONE) {
-        phase = AnimPhase.TO_DIAMOND; //<>//
+        phase = AnimPhase.TO_DIAMOND;
       }
       
       float t = tosquareTimer.getPercentElapsed();
@@ -119,7 +123,7 @@ void draw() {
       if (toDiamondTimer.status == TimerStatus.NOT) {
         float boxWidth = square.x2 - square.x1;
         diamond = makeDiamond(boxWidth);
-      } else if (toDiamondTimer.status == TimerStatus.DONE) { //<>//
+      } else if (toDiamondTimer.status == TimerStatus.DONE) {
            phase = AnimPhase.DIAGRAM_OUTER;
       } 
 
@@ -140,28 +144,29 @@ void draw() {
       translate(width/2, height/2);
       
       PVector top = rotatePoint(diamond.getVertex(1), -PI/4);
-       PVector bot = rotatePoint(diamond.getVertex(3), -PI/4);
+      PVector bot = rotatePoint(diamond.getVertex(3), -PI/4);
       float boxWidth = square.x2 - square.x1;
       // https://www.youtube.com/watch
       // hyp is diagonal of the diamond
       float hyp = sqrt(2)*boxWidth;
-      circuitLines = new Box();
-      circuitLines.x1 = top.x-1.5*hyp;
-      circuitLines.y1 = top.y-50;
-      circuitLines.x2 = top.x;
-      circuitLines.y2 = bot.y + 50;
+      outerWires = new Box();
+      outerWires.x1 = top.x-1.5*hyp;
+      outerWires.y1 = top.y-50;
+      outerWires.x2 = top.x;
+      outerWires.y2 = bot.y + 50;
       // rect(top.x-1.5*hyp, top.y-50, 1.5*hyp, hyp+2*50);
       popMatrix();
     }else if (diagramOuterTimer.status == TimerStatus.DONE) {
-          noLoop();
+          phase = AnimPhase.DETAILS;
+          //noLoop();
       }
       
       pushMatrix();
       translate(width/2, height/2);
       float t = diagramOuterTimer.getPercentElapsed();
-      float x = lerp(circuitLines.x1, circuitLines.x2, t);
-      float y = lerp(circuitLines.y1, circuitLines.y2, t);
-      rect(circuitLines.x1, circuitLines.y1, x - circuitLines.x1, y - circuitLines.y1);
+      float x = lerp(outerWires.x1, outerWires.x2, t);
+      float y = lerp(outerWires.y1, outerWires.y2, t);
+      rect(outerWires.x1, outerWires.y1, x - outerWires.x1, y - outerWires.y1);
       rotate(PI/4);
       shape(diamond);
       popMatrix();
@@ -169,10 +174,78 @@ void draw() {
       diagramOuterTimer.update();
     } break;
     
+    case DETAILS: {
+      if (detailsTimer.status == TimerStatus.DONE) {
+          noLoop();
+      }
+      
+      float t = detailsTimer.getPercentElapsed();
+      // float alpha = 255*(1.0-t);
+      //fill(0, 0, 0, alpha);
+      //fill(0xFF000000);
+      // can we stroke with an alpha?
+      // I think it would be better do an animation of the creation of the resistors
+      drawCircuit(diamond, outerWires);
+      //popStyle();
+      
+      detailsTimer.update();
+    } break;
+    
     default: break;
   }
   
   // saveFrame("output/#####-frame.png");
+}
+
+
+void drawCircuit(PShape diamond, Box outerWires) {
+  float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33; //<>//
+  float shortSide = longSide*0.33;
+  
+  // draw the resistors around the diamond
+  pushMatrix();
+  translate(width/2, height/2); 
+  rect(outerWires.x1, outerWires.y1, outerWires.x2 - outerWires.x1, outerWires.y2 - outerWires.y1);
+  
+  rotate(PI/4);
+  pushStyle();
+  stroke(lightBlue);
+  shape(diamond);
+
+  // draw the resistors outside the circuit
+  for (int i = 0; i < diamond.getVertexCount(); ++i) {
+    int nextIdx = (i + 1)  == diamond.getVertexCount() ? 0 : i + 1; 
+        
+    PVector curr = diamond.getVertex(i);
+    PVector next = diamond.getVertex(nextIdx);
+    
+    // they're vertical, draw lengthwise
+    if(curr.x == next.x) {
+      float x = curr.x;
+      float y = lerp(curr.y, next.y, 0.5);
+      rect(x - shortSide*0.5, y-longSide*0.5, shortSide, longSide);
+    } else {
+      float x = lerp(curr.x, next.x, 0.5);
+      float y = curr.y;
+      rect(x - longSide*0.5, y-shortSide*0.5, longSide, shortSide);
+    }
+  }
+  
+  // draw the middle wire & resistor
+  stroke(yellow);
+  PVector p1 = diamond.getVertex(3);
+  PVector p2 = diamond.getVertex(1);
+  line(p1.x, p1.y, p2.x, p2.y);
+  float x = lerp(p1.x, p2.x, 0.5);
+  float y = lerp(p1.y, p2.y, 0.5);
+  stroke(lightBlue);
+  pushMatrix();
+  rotate(-PI/4);
+  rect(x - longSide*0.5, y-shortSide*0.5, longSide, shortSide);
+  popMatrix();
+  
+  popStyle();
+  popMatrix();
 }
 
 // https://en.wikipedia.org/wiki/Rotation_matrix
