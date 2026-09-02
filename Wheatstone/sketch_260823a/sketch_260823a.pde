@@ -6,6 +6,9 @@ enum AnimPhase {
   TO_DIAMOND,
   DIAGRAM_OUTER,
   RESISTORS,
+  RULE1,
+  JUNCTIONS,
+  JUNC_FADE,
 };
 
 int fps = 24;
@@ -23,6 +26,10 @@ Timer tosquareTimer = new Timer(2*fps);
 Timer toDiamondTimer = new Timer(1*fps);
 Timer diagramOuterTimer = new Timer(2*fps);
 Timer resistorsTimer = new Timer(1*fps);
+Timer rule1Timer = new Timer(1*fps);
+Timer juncTimer = new Timer(2*fps);
+Timer juncFadeTimer = new Timer(2*fps);
+
 Box titleBox;
 Box square;
 //Box bridgeDiamond;
@@ -109,7 +116,7 @@ void draw() {
         phase = AnimPhase.TO_DIAMOND;
       }
       
-      float t = tosquareTimer.getPercentElapsed();
+      float t = easeInOutCubic(tosquareTimer.getPercentElapsed());
       float x1 = lerp(titleBox.x1, square.x1, t);
       float x2 = lerp(titleBox.x2, square.x2, t);
       
@@ -163,7 +170,7 @@ void draw() {
       
       pushMatrix();
       translate(width/2, height/2);
-      float t = diagramOuterTimer.getPercentElapsed();
+      float t = easeInOutCubic(diagramOuterTimer.getPercentElapsed());
       float x = lerp(outerWires.x1, outerWires.x2, t);
       float y = lerp(outerWires.y1, outerWires.y2, t);
       rect(outerWires.x1, outerWires.y1, x - outerWires.x1, y - outerWires.y1);
@@ -176,20 +183,62 @@ void draw() {
     
     case RESISTORS: {
       if (resistorsTimer.status == TimerStatus.DONE) {
-          noLoop();
+        // noLoop();
+        phase = AnimPhase.RULE1;
       }
       
       float t = resistorsTimer.getPercentElapsed();
-      // float alpha = 255*(1.0-t);
-      //fill(0, 0, 0, alpha);
-      //fill(0xFF000000);
-      // can we stroke with an alpha?
-      // I think it would be better do an animation of the creation of the resistors
       drawCircuit(diamond, outerWires, t);
-      //popStyle();
       
       resistorsTimer.update();
     } break;
+    
+    case RULE1: {
+      if (rule1Timer.status == TimerStatus.DONE) {
+          // noLoop();
+          phase = AnimPhase.JUNCTIONS;
+      }
+      
+      float t = rule1Timer.getPercentElapsed();
+      String eq = "ΣI_in = ΣI_out";
+      writeText(eq, width*0.80, height*0.33, t, 24);
+      drawCircuit(diamond, outerWires, 1.0);
+      
+      rule1Timer.update();
+    } break;
+    
+    case JUNCTIONS: {
+      if (juncTimer.status == TimerStatus.DONE) {
+        phase = AnimPhase.JUNC_FADE;
+      }
+      
+      float t = juncTimer.getPercentElapsed();
+      drawCircuit(diamond, outerWires, 1.0);
+      String eq = "ΣI_in = ΣI_out";
+      writeText(eq, width*0.80, height*0.33, 1.0, 24);
+      circleJunctions(diamond, t, true);
+      
+      juncTimer.update();
+    } break;
+    
+    case JUNC_FADE: {
+      if (juncFadeTimer.status == TimerStatus.DONE) {
+        noLoop();
+      }
+      
+      float t = juncFadeTimer.getPercentElapsed();
+      t = 1 - t;
+      
+      drawCircuit(diamond, outerWires, 1.0);
+      circleJunctions(diamond, t, false);
+      
+      pushStyle();
+      fill(lightGray, t*255);
+      String eq = "ΣI_in = ΣI_out";
+      text(eq, width*0.80, height*0.33);
+      popStyle();
+      juncFadeTimer.update();
+    }
     
     default: break;
   }
@@ -197,6 +246,40 @@ void draw() {
   // saveFrame("output/#####-frame.png");
 }
 
+//void revCircleHunctions(PShape diamond, float t) {
+//  pushStyle();
+//  fill(0xFFFF0000);
+//  pushMatrix();
+//  translate(width/2, height/2);
+//  rotate(PI/4);
+//  float theta = TWO_PI * t;
+//  for (int i = 0; i < diamond.getVertexCount(); ++i) {
+//    PVector vert = diamond.getVertex(i);
+//    arc(vert.x, vert.y, 25, 25, 0, theta, OPEN);
+//  }
+//  popMatrix();
+//  popStyle();
+//}
+
+void circleJunctions(PShape diamond, float t, boolean flag) {
+  //if (flag)
+  //  t = 1 - t;
+  pushStyle();
+  fill(0xFFFF0000);
+  pushMatrix();
+  translate(width/2, height/2);
+  rotate(PI/4);
+  float theta = TWO_PI * t;
+  for (int i = 0; i < diamond.getVertexCount(); ++i) {
+    PVector vert = diamond.getVertex(i);
+    if (flag)
+      arc(vert.x, vert.y, 25, 25, 0, theta, OPEN);
+    else
+      arc(vert.x, vert.y, 25, 25, 0, theta, OPEN);
+  }
+  popMatrix();
+  popStyle();
+}
 
 void drawCircuit(PShape diamond, Box outerWires, float t) {
   pushStyle();
@@ -235,10 +318,21 @@ void drawCircuit(PShape diamond, Box outerWires, float t) {
       float x = curr.x;
       float y = lerp(curr.y, next.y, 0.5);
       rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
+      //pushStyle();
+      //fill(0xFF000000);
+      //textSize(14);
+      //text( "label", x, y);
+      //popStyle();
+    // draw widthwise
     } else {
       float x = lerp(curr.x, next.x, 0.5);
       float y = curr.y;
       rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
+      //pushStyle();
+      //fill(0xFF000000);
+      //textSize(14);
+      //text( "label", x, y);
+      //popStyle();    
     }
   }
   
@@ -253,6 +347,11 @@ void drawCircuit(PShape diamond, Box outerWires, float t) {
   pushMatrix();
   rotate(-PI/4);
   rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
+  //pushStyle();
+  //fill(0xFF000000);
+  //textSize(14);
+  //text( "label", x, y);
+  //popStyle();  
   popMatrix();
   
   popStyle();
