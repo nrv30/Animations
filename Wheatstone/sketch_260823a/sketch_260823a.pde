@@ -9,10 +9,11 @@ enum AnimPhase {
   RULE1,
   JUNCTIONS,
   JUNC_FADE,
+  ZOOM,
+  ZOOM_DETAILS,
 };
 
 int fps = 24;
-// color c = color(255, 198, 0, 255);
 color lightGray = 150; 
 color yellow = color(255, 198, 0, 255);
 color lightBlue = #70ACE1;
@@ -29,13 +30,15 @@ Timer resistorsTimer = new Timer(1*fps);
 Timer rule1Timer = new Timer(1*fps);
 Timer juncTimer = new Timer(2*fps);
 Timer juncFadeTimer = new Timer(2*fps);
+Timer zoomTimer = new Timer(3*fps);
+Timer zoomDetailsTimer = new Timer(1*fps);
 
 Box titleBox;
 Box square;
-//Box bridgeDiamond;
-// PShape circuitOuterLines;
-PShape diamond;
 Box outerWires;
+
+PShape diamond;
+PShape diamondZoomed;
 
 
 void setup() {
@@ -47,9 +50,8 @@ void setup() {
 
 void draw() {
   background(0xFF151515);
-  // setStroke(color(255, 198, 0, 255));
-   stroke(yellow);
-   strokeWeight(4);
+  stroke(yellow);
+  strokeWeight(4);
   switch (phase) {
     case TITLEBOX: {
       if (titleBoxTimer.status == TimerStatus.DONE) {
@@ -135,10 +137,10 @@ void draw() {
       } 
 
       float t = toDiamondTimer.getPercentElapsed();
+      
       pushMatrix();
       translate(width/2, height/2);
       rotate(-t * PI/4);
-      
       shape(diamond);
       popMatrix();
       
@@ -161,11 +163,9 @@ void draw() {
       outerWires.y1 = top.y-50;
       outerWires.x2 = top.x;
       outerWires.y2 = bot.y + 50;
-      // rect(top.x-1.5*hyp, top.y-50, 1.5*hyp, hyp+2*50);
       popMatrix();
     }else if (diagramOuterTimer.status == TimerStatus.DONE) {
           phase = AnimPhase.RESISTORS;
-          //noLoop();
       }
       
       pushMatrix();
@@ -174,7 +174,7 @@ void draw() {
       float x = lerp(outerWires.x1, outerWires.x2, t);
       float y = lerp(outerWires.y1, outerWires.y2, t);
       rect(outerWires.x1, outerWires.y1, x - outerWires.x1, y - outerWires.y1);
-      rotate(PI/4);
+      rotate(-PI/4);
       shape(diamond);
       popMatrix();
       
@@ -183,7 +183,6 @@ void draw() {
     
     case RESISTORS: {
       if (resistorsTimer.status == TimerStatus.DONE) {
-        // noLoop();
         phase = AnimPhase.RULE1;
       }
       
@@ -195,11 +194,11 @@ void draw() {
     
     case RULE1: {
       if (rule1Timer.status == TimerStatus.DONE) {
-          // noLoop();
           phase = AnimPhase.JUNCTIONS;
       }
       
       float t = rule1Timer.getPercentElapsed();
+      
       String eq = "ΣI_in = ΣI_out";
       writeText(eq, width*0.80, height*0.33, t, 24);
       drawCircuit(diamond, outerWires, 1.0);
@@ -213,6 +212,7 @@ void draw() {
       }
       
       float t = juncTimer.getPercentElapsed();
+      
       drawCircuit(diamond, outerWires, 1.0);
       String eq = "ΣI_in = ΣI_out";
       writeText(eq, width*0.80, height*0.33, 1.0, 24);
@@ -223,7 +223,7 @@ void draw() {
     
     case JUNC_FADE: {
       if (juncFadeTimer.status == TimerStatus.DONE) {
-        noLoop();
+        phase = AnimPhase.ZOOM;
       }
       
       float t = juncFadeTimer.getPercentElapsed();
@@ -237,38 +237,85 @@ void draw() {
       String eq = "ΣI_in = ΣI_out";
       text(eq, width*0.80, height*0.33);
       popStyle();
+      
       juncFadeTimer.update();
-    }
+    } break;
+    
+    case ZOOM: {
+      if (zoomTimer.status == TimerStatus.NOT) {
+        diamondZoomed = makeDiamond((diamond.getVertex(1).x - diamond.getVertex(0).x)*1.5); //<>//
+      } else if (zoomTimer.status == TimerStatus.DONE) {
+        phase = AnimPhase.ZOOM_DETAILS;
+      }
+      
+      float t = easeInOutCubic(zoomTimer.getPercentElapsed());
+      
+      pushMatrix();
+      translate(width/2, height/2);
+      float xOffset = lerp(0, 200, t);
+      translate(-xOffset, 0);
+      rotate(-PI/4);
+      
+      beginShape();
+      
+      for (int i = 0; i < diamond.getVertexCount(); ++i) {
+        PVector v1 = diamond.getVertex(i);
+        PVector v2 = diamondZoomed.getVertex(i);
+        vertex(lerp(v1.x, v2. x, t), lerp(v1.y, v2.y, t));
+      }
+      
+      endShape(CLOSE);
+                  
+      popMatrix();
+      
+      zoomTimer.update();
+    } break;
+    
+    case ZOOM_DETAILS: {
+      if (zoomDetailsTimer.status == TimerStatus.DONE) {
+        noLoop();
+      }
+      
+      float t = zoomDetailsTimer.getPercentElapsed();
+      
+      pushMatrix();
+      translate(width/2-200, height/2);
+      
+      pushMatrix();
+      rotate(-PI/4);
+      shape(diamondZoomed);
+      
+      float longSide = (diamondZoomed.getVertex(0).y - diamondZoomed.getVertex(3).y) * 0.33;
+      float shortSide = longSide*0.33;
+      drawResistors(diamondZoomed, longSide, shortSide, t);
+
+      popMatrix();
+      
+      stroke(yellow);
+      // this is the distance from the tips of the diamond to the edges of the screen
+      float I_tot = (height - sqrt(2)*longSide)/2;
+      PVector top = rotatePoint(diamondZoomed.getVertex(1), -PI/4);
+      PVector bot = rotatePoint(diamondZoomed.getVertex(3), -PI/4);
+      line(top.x, top.y, top.x, lerp(top.y, -I_tot, t));
+      line(bot.x, bot.y, bot.x, lerp(bot.y, I_tot, t));
+      
+      popMatrix();
+      
+      zoomDetailsTimer.update();
+    } break;
     
     default: break;
   }
   
-  // saveFrame("output/#####-frame.png");
+  // saveFrame("output/" + phase.toString() + "/###-frame.tga");
 }
 
-//void revCircleHunctions(PShape diamond, float t) {
-//  pushStyle();
-//  fill(0xFFFF0000);
-//  pushMatrix();
-//  translate(width/2, height/2);
-//  rotate(PI/4);
-//  float theta = TWO_PI * t;
-//  for (int i = 0; i < diamond.getVertexCount(); ++i) {
-//    PVector vert = diamond.getVertex(i);
-//    arc(vert.x, vert.y, 25, 25, 0, theta, OPEN);
-//  }
-//  popMatrix();
-//  popStyle();
-//}
-
 void circleJunctions(PShape diamond, float t, boolean flag) {
-  //if (flag)
-  //  t = 1 - t;
   pushStyle();
   fill(0xFFFF0000);
   pushMatrix();
   translate(width/2, height/2);
-  rotate(PI/4);
+  rotate(-PI/4);
   float theta = TWO_PI * t;
   for (int i = 0; i < diamond.getVertexCount(); ++i) {
     PVector vert = diamond.getVertex(i);
@@ -283,10 +330,9 @@ void circleJunctions(PShape diamond, float t, boolean flag) {
 
 void drawCircuit(PShape diamond, Box outerWires, float t) {
   pushStyle();
-  float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33; //<>//
+  float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33;
   float shortSide = longSide*0.33;
   
-  // draw the resistors around the diamond
   pushMatrix();
   translate(width/2, height/2); 
   rect(outerWires.x1, outerWires.y1, outerWires.x2 - outerWires.x1, outerWires.y2 - outerWires.y1);
@@ -302,59 +348,47 @@ void drawCircuit(PShape diamond, Box outerWires, float t) {
   popStyle();
   
   pushStyle();
-  rotate(PI/4);
-  stroke(lightBlue);
+  rotate(-PI/4);
   shape(diamond);
+  drawResistors(diamond, longSide, shortSide, t);
+  popStyle();
+  
+  popMatrix();
+}
 
-  // draw the resistors outside the circuit
-  for (int i = 0; i < diamond.getVertexCount(); ++i) {
-    int nextIdx = (i + 1)  == diamond.getVertexCount() ? 0 : i + 1; 
+void drawResistors(PShape circuit, float longSide, float shortSide, float t) {
+  stroke(lightBlue);
+  for (int i = 0; i < circuit.getVertexCount(); ++i) {
+    int nextIdx = (i + 1)  == circuit.getVertexCount() ? 0 : i + 1; 
         
-    PVector curr = diamond.getVertex(i);
-    PVector next = diamond.getVertex(nextIdx);
+    PVector curr = circuit.getVertex(i);
+    PVector next = circuit.getVertex(nextIdx);
     
     // they're vertical, draw lengthwise
     if(curr.x == next.x) {
       float x = curr.x;
       float y = lerp(curr.y, next.y, 0.5);
       rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
-      //pushStyle();
-      //fill(0xFF000000);
-      //textSize(14);
-      //text( "label", x, y);
-      //popStyle();
-    // draw widthwise
     } else {
       float x = lerp(curr.x, next.x, 0.5);
       float y = curr.y;
       rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
-      //pushStyle();
-      //fill(0xFF000000);
-      //textSize(14);
-      //text( "label", x, y);
-      //popStyle();    
     }
   }
   
   // draw the middle wire & resistor
   stroke(yellow);
-  PVector p1 = diamond.getVertex(3);
-  PVector p2 = diamond.getVertex(1);
+  PVector p1 = circuit.getVertex(0);
+  PVector p2 = circuit.getVertex(2);
   line(p1.x, p1.y, p2.x, p2.y);
   float x = lerp(p1.x, p2.x, 0.5);
   float y = lerp(p1.y, p2.y, 0.5);
   stroke(lightBlue);
   pushMatrix();
-  rotate(-PI/4);
-  rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
-  //pushStyle();
-  //fill(0xFF000000);
-  //textSize(14);
-  //text( "label", x, y);
-  //popStyle();  
-  popMatrix();
   
-  popStyle();
+  rotate(-PI/4);
+  rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
+  
   popMatrix();
 }
 
@@ -373,7 +407,6 @@ PShape makeDiamond(float boxWidth) {
   float halfBoxWidth = boxWidth * 0.5;
   pushMatrix();
   translate(width/2, height/2);
-  rotate(PI/4);
   diamond.beginShape();
   
   diamond.vertex(-halfBoxWidth, -halfBoxWidth);
