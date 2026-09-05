@@ -203,7 +203,7 @@ void draw() {
       float t = rule1Timer.getPercentElapsed();
       
       String eq = "ΣI_in = ΣI_out";
-      writeText(eq, width*0.80, height*0.33, t, 24);
+      writeText(eq, width*0.85, height*0.5, t, 32);
       drawCircuit(diamond, outerWires, 1.0, red);
       
       rule1Timer.update();
@@ -218,7 +218,7 @@ void draw() {
       
       drawCircuit(diamond, outerWires, 1.0, red);
       String eq = "ΣI_in = ΣI_out";
-      writeText(eq, width*0.80, height*0.33, 1.0, 24);
+      text(eq, width*0.85, height*0.5);
       circleJunctions(diamond, t, true);
       
       juncTimer.update();
@@ -237,8 +237,9 @@ void draw() {
       
       pushStyle();
       fill(lightGray, t*255);
+      textSize(32);
       String eq = "ΣI_in = ΣI_out";
-      text(eq, width*0.80, height*0.33);
+      text(eq, width*0.85, height*0.5);
       popStyle();
       
       juncFadeTimer.update();
@@ -291,7 +292,7 @@ void draw() {
       
       float longSide = (diamondZoomed.getVertex(0).y - diamondZoomed.getVertex(3).y) * 0.33;
       //float shortSide = longSide*0.33;
-      drawResistors(diamondZoomed, t, lightGray);
+      drawBridgeResistors(diamondZoomed, t, red);
 
       popMatrix();
       
@@ -343,30 +344,39 @@ void circleJunctions(PShape diamond, float t, boolean flag) {
 
 void drawCircuit(PShape diamond, Box outerWires, float t, color labelColor) {
   pushStyle();
-  //float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33;
-  //float shortSide = longSide*0.33;
-  
   pushMatrix();
   translate(width/2, height/2); 
   rect(outerWires.x1, outerWires.y1, outerWires.x2 - outerWires.x1, outerWires.y2 - outerWires.y1);
   
   // draw lines the terminals of the battery
+  float middleWire = lerp(outerWires.y1, outerWires.y2, 0.5);
   float termX = outerWires.x1;
-  float termY = lerp(outerWires.y1, outerWires.y2, 0.5);
+  float termY = middleWire - 150;
   strokeWeight(6);
   float yPad = 10;
   float xOffset = 50;
   line(termX - xOffset, termY - yPad, lerp(termX - xOffset, termX + xOffset, t), termY - yPad);
   line(termX - xOffset*0.5, termY + yPad, lerp(termX - xOffset*0.5, termX + xOffset*0.5, t), termY + yPad);
   popStyle();
+
+  // draw the non-bridge resistor
+  pushStyle();
+  stroke(lightBlue);
+  fill(lightGray);
+  float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33;
+  float shortSide = longSide*0.33;
+  float rX = outerWires.x1 - shortSide*0.5;
+  float rY = middleWire + 150;
+  rect(rX, rY, lerp(0, shortSide, t), lerp(0, longSide, t));
+  popStyle();
   
   rotate(-PI/4);
   shape(diamond);
-  drawResistors(diamond, t, labelColor);
+  drawBridgeResistors(diamond, t, labelColor);
   popMatrix();
 }
 
-void drawResistors(PShape circuit, float t, color labelColor) {
+void drawBridgeResistors(PShape circuit, float t, color labelColor) {
   pushStyle();
   
   float sideLength = circuit.getVertex(0).y - circuit.getVertex(3).y;
@@ -379,24 +389,24 @@ void drawResistors(PShape circuit, float t, color labelColor) {
     PVector curr = circuit.getVertex(i);
     PVector next = circuit.getVertex(nextIdx);
     
-    String label = getMessage(i);
+    String label = getLabel(i);
     
     // they're vertical, draw lengthwise
     if(curr.x == next.x) {
       float x = curr.x;
       float y = lerp(curr.y, next.y, 0.5);
       rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
-      labelBridgeResistors(x, y, labelColor, t, label);
+      labelBridgeResistor(x, y, labelColor, t, label);
     } else {
       float x = lerp(curr.x, next.x, 0.5);
       float y = curr.y;
       rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
-      labelBridgeResistors(x, y, labelColor, t, label);
+      labelBridgeResistor(x, y, labelColor, t, label);
     }
   }
   
   
-  // draw the middle wire & resistor
+  // draw the middle wire
   stroke(yellow);
   PVector p1 = circuit.getVertex(0);
   PVector p2 = circuit.getVertex(2);
@@ -405,18 +415,27 @@ void drawResistors(PShape circuit, float t, color labelColor) {
   float y = lerp(p1.y, p2.y, 0.5);
   stroke(lightBlue);
   
+  // draw middle resistor
   pushMatrix();
   rotate(-PI/4);
   rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
+
+  // draw the label for middle resistor
+  fill(labelColor, 200*t);
+  textSize(24);
+  pushMatrix();
+  rotate(PI/2);
+  text("I_5 = 5 Ω", x, y - 45);
   popMatrix();
-  
+
+  popMatrix();
   popStyle();
 }
 
-String getMessage(int i) {
+String getLabel(int i) {
   switch(i) {
     case 0: {
-      return "R_4 = 15 Ω";
+      return "R_1 = 15 Ω";
     }
     
     case 1: {
@@ -424,7 +443,7 @@ String getMessage(int i) {
     }
     
     case 2: {
-      return "R_1 = 15 Ω";
+      return "R_4 = 15 Ω";
     }
     
     case 3: {
@@ -436,7 +455,7 @@ String getMessage(int i) {
   }
 }
 
-void labelBridgeResistors(float x, float y, color c, float t, String label) {
+void labelBridgeResistor(float x, float y, color c, float t, String label) {
   pushMatrix();
   // un-rotate in screen space
   // because it draws the text at an angle otherwise
