@@ -11,15 +11,18 @@ enum AnimPhase {
   JUNC_FADE,
   ZOOM,
   ZOOM_DETAILS,
+  SIM,
 };
 
 int fps = 24;
 color lightGray = 150; 
 color yellow = color(255, 198, 0, 255);
 color lightBlue = #70ACE1;
+color red = color(255, 0, 0);
 
 AnimPhase phase;
 String introMessage;
+
 Timer titleBoxTimer = new Timer(2*fps);
 Timer titleTimer = new Timer(2*fps);
 Timer titleFadeTimer = new Timer(2*fps);
@@ -32,6 +35,7 @@ Timer juncTimer = new Timer(2*fps);
 Timer juncFadeTimer = new Timer(2*fps);
 Timer zoomTimer = new Timer(3*fps);
 Timer zoomDetailsTimer = new Timer(1*fps);
+Timer simTimer = new Timer(8*fps);
 
 Box titleBox;
 Box square;
@@ -39,7 +43,6 @@ Box outerWires;
 
 PShape diamond;
 PShape diamondZoomed;
-
 
 void setup() {
   size(16*60, 9*60);
@@ -187,7 +190,7 @@ void draw() {
       }
       
       float t = resistorsTimer.getPercentElapsed();
-      drawCircuit(diamond, outerWires, t);
+      drawCircuit(diamond, outerWires, t, red);
       
       resistorsTimer.update();
     } break;
@@ -201,7 +204,7 @@ void draw() {
       
       String eq = "ΣI_in = ΣI_out";
       writeText(eq, width*0.80, height*0.33, t, 24);
-      drawCircuit(diamond, outerWires, 1.0);
+      drawCircuit(diamond, outerWires, 1.0, red);
       
       rule1Timer.update();
     } break;
@@ -213,7 +216,7 @@ void draw() {
       
       float t = juncTimer.getPercentElapsed();
       
-      drawCircuit(diamond, outerWires, 1.0);
+      drawCircuit(diamond, outerWires, 1.0, red);
       String eq = "ΣI_in = ΣI_out";
       writeText(eq, width*0.80, height*0.33, 1.0, 24);
       circleJunctions(diamond, t, true);
@@ -229,7 +232,7 @@ void draw() {
       float t = juncFadeTimer.getPercentElapsed();
       t = 1 - t;
       
-      drawCircuit(diamond, outerWires, 1.0);
+      drawCircuit(diamond, outerWires, 1.0, red);
       circleJunctions(diamond, t, false);
       
       pushStyle();
@@ -273,6 +276,7 @@ void draw() {
     
     case ZOOM_DETAILS: {
       if (zoomDetailsTimer.status == TimerStatus.DONE) {
+        // phase = AnimPhase.SIM;
         noLoop();
       }
       
@@ -286,8 +290,8 @@ void draw() {
       shape(diamondZoomed);
       
       float longSide = (diamondZoomed.getVertex(0).y - diamondZoomed.getVertex(3).y) * 0.33;
-      float shortSide = longSide*0.33;
-      drawResistors(diamondZoomed, longSide, shortSide, t);
+      //float shortSide = longSide*0.33;
+      drawResistors(diamondZoomed, t, lightGray);
 
       popMatrix();
       
@@ -302,6 +306,15 @@ void draw() {
       popMatrix();
       
       zoomDetailsTimer.update();
+    } break;
+    
+    case SIM: {
+      if (simTimer.status == TimerStatus.DONE) {
+        noLoop();
+      }
+      
+      
+      simTimer.update();
     } break;
     
     default: break;
@@ -328,10 +341,10 @@ void circleJunctions(PShape diamond, float t, boolean flag) {
   popStyle();
 }
 
-void drawCircuit(PShape diamond, Box outerWires, float t) {
+void drawCircuit(PShape diamond, Box outerWires, float t, color labelColor) {
   pushStyle();
-  float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33;
-  float shortSide = longSide*0.33;
+  //float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33;
+  //float shortSide = longSide*0.33;
   
   pushMatrix();
   translate(width/2, height/2); 
@@ -347,16 +360,18 @@ void drawCircuit(PShape diamond, Box outerWires, float t) {
   line(termX - xOffset*0.5, termY + yPad, lerp(termX - xOffset*0.5, termX + xOffset*0.5, t), termY + yPad);
   popStyle();
   
-  pushStyle();
   rotate(-PI/4);
   shape(diamond);
-  drawResistors(diamond, longSide, shortSide, t);
-  popStyle();
-  
+  drawResistors(diamond, t, labelColor);
   popMatrix();
 }
 
-void drawResistors(PShape circuit, float longSide, float shortSide, float t) {
+void drawResistors(PShape circuit, float t, color labelColor) {
+  pushStyle();
+  
+  float sideLength = circuit.getVertex(0).y - circuit.getVertex(3).y;
+  float longSide = sideLength * 0.33;
+  float shortSide = longSide*0.33;
   stroke(lightBlue);
   for (int i = 0; i < circuit.getVertexCount(); ++i) {
     int nextIdx = (i + 1)  == circuit.getVertexCount() ? 0 : i + 1; 
@@ -364,17 +379,22 @@ void drawResistors(PShape circuit, float longSide, float shortSide, float t) {
     PVector curr = circuit.getVertex(i);
     PVector next = circuit.getVertex(nextIdx);
     
+    String label = getMessage(i);
+    
     // they're vertical, draw lengthwise
     if(curr.x == next.x) {
       float x = curr.x;
       float y = lerp(curr.y, next.y, 0.5);
       rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
+      labelBridgeResistors(x, y, labelColor, t, label);
     } else {
       float x = lerp(curr.x, next.x, 0.5);
       float y = curr.y;
       rect(x - longSide*0.5, y-shortSide*0.5, lerp(0, longSide, t), lerp(0, shortSide, t));
+      labelBridgeResistors(x, y, labelColor, t, label);
     }
   }
+  
   
   // draw the middle wire & resistor
   stroke(yellow);
@@ -384,12 +404,62 @@ void drawResistors(PShape circuit, float longSide, float shortSide, float t) {
   float x = lerp(p1.x, p2.x, 0.5);
   float y = lerp(p1.y, p2.y, 0.5);
   stroke(lightBlue);
-  pushMatrix();
   
+  pushMatrix();
   rotate(-PI/4);
   rect(x - shortSide*0.5, y-longSide*0.5, lerp(0, shortSide, t), lerp(0, longSide, t));
-  
   popMatrix();
+  
+  popStyle();
+}
+
+String getMessage(int i) {
+  switch(i) {
+    case 0: {
+      return "R_4 = 15 Ω";
+    }
+    
+    case 1: {
+     return "R_2 = 10 Ω";
+    }
+    
+    case 2: {
+      return "R_1 = 15 Ω";
+    }
+    
+    case 3: {
+      return "R_3 = 10 Ω";
+    }
+    default: {
+      return "error";
+    }
+  }
+}
+
+void labelBridgeResistors(float x, float y, color c, float t, String label) {
+  pushMatrix();
+  // un-rotate in screen space
+  // because it draws the text at an angle otherwise
+  rotate(PI/4);
+  pushStyle();
+  
+  PVector p = rotatePoint(new PVector(x, y), -PI/4);
+  float theta = atan2(p.y, p.x);
+  PVector spacing = new PVector();
+  spacing.x = 45*cos(theta);
+  spacing.y = 45*sin(theta);
+  p.add(spacing);
+  
+  textSize(24);
+  if (p.x < 0) {
+    textAlign(RIGHT);
+  } else {
+    textAlign(LEFT);
+  }
+  fill(c, 200*t);
+  text(label, p.x, p.y);
+  popStyle();
+  popMatrix(); 
 }
 
 // https://en.wikipedia.org/wiki/Rotation_matrix
