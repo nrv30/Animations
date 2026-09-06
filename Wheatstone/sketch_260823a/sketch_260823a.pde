@@ -14,7 +14,7 @@ enum AnimPhase {
   SIM,
 };
 
-int fps = 24;
+int fps = 60;
 color lightGray = 150; 
 color yellow = color(255, 198, 0, 255);
 color lightBlue = #70ACE1;
@@ -23,18 +23,18 @@ color red = color(255, 0, 0);
 AnimPhase phase;
 String introMessage;
 
-Timer titleBoxTimer = new Timer(2*fps);
-Timer titleTimer = new Timer(2*fps);
-Timer titleFadeTimer = new Timer(2*fps);
-Timer tosquareTimer = new Timer(2*fps);
-Timer toDiamondTimer = new Timer(1*fps);
-Timer diagramOuterTimer = new Timer(2*fps);
-Timer resistorsTimer = new Timer(1*fps);
-Timer rule1Timer = new Timer(1*fps);
-Timer juncTimer = new Timer(2*fps);
-Timer juncFadeTimer = new Timer(2*fps);
-Timer zoomTimer = new Timer(3*fps);
-Timer zoomDetailsTimer = new Timer(1*fps);
+Timer titleBoxTimer = new Timer(1*fps);
+Timer titleTimer = new Timer(1*fps);
+Timer titleFadeTimer = new Timer(1*fps);
+Timer tosquareTimer = new Timer(1*fps);
+Timer toDiamondTimer = new Timer((int) (0.5*fps));
+Timer diagramOuterTimer = new Timer(1*fps);
+Timer resistorsTimer = new Timer((int) (0.5*fps));
+Timer rule1Timer = new Timer((int) (0.5*fps));
+Timer juncTimer = new Timer(1*fps);
+Timer juncFadeTimer = new Timer(1*fps);
+Timer zoomTimer = new Timer(2*fps);
+Timer zoomDetailsTimer = new Timer((int) (0.5*fps));
 Timer simTimer = new Timer(8*fps);
 
 Box titleBox;
@@ -46,6 +46,7 @@ PShape diamondZoomed;
 
 void setup() {
   size(16*60, 9*60);
+  frameRate(fps);
   introMessage = "Wheatstone Bridge";
   titleBox = new Box(width*0.1, width - width*0.1, height*0.33, height*0.66);
   phase = AnimPhase.TITLEBOX;
@@ -321,7 +322,7 @@ void draw() {
     default: break;
   }
   
-  // saveFrame("output/" + phase.toString() + "/###-frame.tga");
+  saveFrame("output/" + phase.toString() + "/###-frame.tga");
 }
 
 void circleJunctions(PShape diamond, float t, boolean flag) {
@@ -351,7 +352,8 @@ void drawCircuit(PShape diamond, Box outerWires, float t, color labelColor) {
   // draw lines the terminals of the battery
   float middleWire = lerp(outerWires.y1, outerWires.y2, 0.5);
   float termX = outerWires.x1;
-  float termY = middleWire - 150;
+  float padding = 75;
+  float termY = middleWire - padding;
   strokeWeight(6);
   float yPad = 10;
   float xOffset = 50;
@@ -366,8 +368,11 @@ void drawCircuit(PShape diamond, Box outerWires, float t, color labelColor) {
   float longSide = (diamond.getVertex(0).y - diamond.getVertex(3).y) * 0.33;
   float shortSide = longSide*0.33;
   float rX = outerWires.x1 - shortSide*0.5;
-  float rY = middleWire + 150;
+  float rY = middleWire + padding;
   rect(rX, rY, lerp(0, shortSide, t), lerp(0, longSide, t));
+  fill(red, t*200);
+  textSize(24);
+  text("r = 5 Ω", rX - 45, middleWire);
   popStyle();
   
   rotate(-PI/4);
