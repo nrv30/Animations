@@ -379,6 +379,13 @@ void drawCircuit(PShape diamond, Box outerWires, float t, color labelColor) {
 void drawBridgeResistors(PShape circuit, float t, color labelColor) {
   pushStyle();
   
+  String[] labels = new String[] {
+    "R_1 = 15 Ω",
+    "R_2 = 10 Ω",
+    "R_4 = 15 Ω",
+    "R_3 = 10 Ω",
+  };
+
   float sideLength = circuit.getVertex(0).y - circuit.getVertex(3).y;
   float longSide = sideLength * 0.33;
   float shortSide = longSide*0.33;
@@ -389,7 +396,7 @@ void drawBridgeResistors(PShape circuit, float t, color labelColor) {
     PVector curr = circuit.getVertex(i);
     PVector next = circuit.getVertex(nextIdx);
     
-    String label = getLabel(i);
+    String label = labels[i];
     
     // they're vertical, draw lengthwise
     if(curr.x == next.x) {
@@ -430,29 +437,6 @@ void drawBridgeResistors(PShape circuit, float t, color labelColor) {
 
   popMatrix();
   popStyle();
-}
-
-String getLabel(int i) {
-  switch(i) {
-    case 0: {
-      return "R_1 = 15 Ω";
-    }
-    
-    case 1: {
-     return "R_2 = 10 Ω";
-    }
-    
-    case 2: {
-      return "R_4 = 15 Ω";
-    }
-    
-    case 3: {
-      return "R_3 = 10 Ω";
-    }
-    default: {
-      return "error";
-    }
-  }
 }
 
 void labelBridgeResistor(float x, float y, color c, float t, String label) {
