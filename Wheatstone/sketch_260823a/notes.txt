@@ -1,0 +1,40 @@
+Title: Kirchoffs Rules: Wheatstone bridge examples
+
+Script:
+
+In this video we're going to apply kirchoff's laws to the following circuit, to solve for the current through each resistor. This is problem 85 in chapter 10 of Openstax Physics vol 2.
+
+In this video we're going to be finding the current through each resistor in the wheatstone bridge circuit.
+
+Firstly, we're going to apply Kirchoff's first rule, that states: the sum of all current entering a junction equals the sum of all current leaving a junction. 
+
+
+To visualize this we're going to zoom in. 
+
+This Joltean will represent our current. it's size corresponds to the magnitude of the current as a percentage of I_total. 
+
+At the first junction, we can clearly see that I_total is split into two so I_1 + I_2 must add up to I_total.
+
+
+Here, some I_2's current will split into and travel through r_5 and some will travel through R_4. So, I_2 = I_5 + I_4.
+
+I_5 will join with I_1 and travel through R_3 so I_3 = I_5 + I_1.
+
+
+However,  when writing my equations initially I used the opposite convention so we're actually going to use those equations. It doesn't matter for the final answers, but I wanted to make the visual as accurate as I can (I am not an expert physicist). 
+
+Anyways, in my initial convention I_1 splits into I_5 and I_3 so it equals the sum of those two. And I_4 becomes the sum of I_5 and I_2.
+
+Finally, the last equation follows the same logic as the first equation 
+
+Next, we are going to apply Kirchoff's second rule that states the sum of all voltage in a closed loop will always add up to zero. We need to choose loops that pass through every possible resistor. With this circuit it means we will need 3 total loops.
+
+Once again Joltean is going to represent the current traveling through our closed loop. 
+
+Our first loop is going to start at the battery and travel around the left side of the bridge. Crossing the battery 
+
+
+Descrption:
+
+- there is typo on I_5 should say R_5
+- It was non-trivial to fix by the time I found it
