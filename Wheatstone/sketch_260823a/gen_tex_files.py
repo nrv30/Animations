@@ -25,8 +25,8 @@ symbols = [
 equations = [
                 # Junction Equations
                 'I_{tot} = I_1 + I_2',
-                'I_1 = I_5 + I_3',
-                'I_4 = I_5 + I_2',
+                'I_2 = I_5 + I_4',
+                'I_3 = I_5 + I_1',
                 'I_{tot} = I_3 + I_4',
 
                 # Loops Equations
