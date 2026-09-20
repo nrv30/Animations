@@ -2,33 +2,36 @@ Title: Kirchoffs Rules: Wheatstone bridge examples
 
 Script:
 
-In this video we're going to apply kirchoff's laws to the following circuit, to solve for the current through each resistor. This is problem 85 in chapter 10 of Openstax Physics vol 2.
-
 In this video we're going to be finding the current through each resistor in the wheatstone bridge circuit.
 
 Firstly, we're going to apply Kirchoff's first rule, that states: the sum of all current entering a junction equals the sum of all current leaving a junction. 
 
 Since all the junctions are at the bridge we're going to focus on that part.
 
-Joltean is going to be a represent our current. it's size maps maps to the final answers as a percentage of I_total.
+Joltean is going to be a represent our current. It's size scales according to the value of the current as a percentage of I_total.
 
+At the first junction, we can see that I_total is split into two so I_1 + I_2 must add up to I_total.
 
-At the first junction, we can clearly see that I_total is split into two so I_1 + I_2 must add up to I_total.
+I_2's current will split, with some travelling through r_5 and some will travelling through R_4. So, I_2 = I_5 + I_4.
 
-Here, some I_2's current will split into and travel through r_5 and some will travel through R_4. So, I_2 = I_5 + I_4.
+I_2 will split into I_5 and I_4, meaning it is equal the sum of these two. 
 
 I_5 will join with I_1 and travel through R_3 so I_3 = I_5 + I_1.
 
-Finally, the last equation follows the same logic as the first equation 
+Finally, I_3 and I_4 sum together to I_total 
 
 However,  when writing my equations initially I used the opposite convention for what direction the current through I_5 will travel, so the equations I use when solving the problem are slightly different but the process to get them was the same.
 
 
-Next, we are going to apply Kirchoff's second rule that states the sum of all voltage in a closed loop will always add up to zero. We need to choose loops that pass through every possible resistor. With this circuit it means we will need 3 total loops.
+Next, we are going to apply Kirchoff's second rule that states the sum of all voltage in a closed loop will always add up to zero. We need to choose loops that pass through every possible resistor. 
 
 Once again Joltean is going to represent the current traveling through our closed loop. 
 
-Our first loop is going to start at the battery and travel around the left side of the bridge. Crossing the battery 
+Our first loop is going to start at the battery and travel around the left side of the bridge. 
+
+Since we're crossing the battery from the negative terminal our voltage increased. Conversely when crossing R_1 we get a potential drop of 15I_1. This comes from Ohms law that states V = IR. We follow this same process for R_3 and lowercase r.
+
+The next loop is very similar but we go around the right side of the bridge.   
 
 
 Descrption:
@@ -41,4 +44,10 @@ ffmpeg -i loops.mp40001-0960.mkv -i 365-frame.tga -filter_complex "[1][0]overlay
 ffmpeg -framerate 60 -i loops-vid%04d.png -i 365-frame.ga
 -filter_complex "[0]format=rgba[fg];[1]format=rgba[bg];[bg][fg]overlay=0:0:format=auto" \
 output.mp4
+
+
+Notes:
+
+- I need to generate the pngs for each term and also each equation
+- Place the equation to see how each term needs to be then I can do the motion graphics to move it there or whatever
 
