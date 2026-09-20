@@ -22,31 +22,38 @@ Finally, I_3 and I_4 sum together to I_total
 
 However,  when writing my equations initially I used the opposite convention for what direction the current through I_5 will travel, so the equations I use when solving the problem are slightly different but the process to get them was the same.
 
+Next, we are going to apply Kirchoff's second rule that states the sum of all voltage in a closed loop will always add up to zero. We need to choose loops that pass through every possible resistor.
 
-Next, we are going to apply Kirchoff's second rule that states the sum of all voltage in a closed loop will always add up to zero. We need to choose loops that pass through every possible resistor. 
+------
 
-Once again Joltean is going to represent the current traveling through our closed loop. 
+Our first loop is going to start at the battery and travel around the left side of the bridge.  
 
-Our first loop is going to start at the battery and travel around the left side of the bridge. 
+Once again joltean, will represent our current
 
-Since we're crossing the battery from the negative terminal our voltage increased. Conversely when crossing R_1 we get a potential drop of 15I_1. This comes from Ohms law that states V = IR. We follow this same process for R_3 and lowercase r.
+The drawing does a poor job of showing this, but we're crossing the battery starting from the negative terminal so we get a voltage increase. I forgot to label it but our battery is 24 volts.
 
-The next loop is very similar but we go around the right side of the bridge.   
+When Traveling through R_1 we get a potential drop, because we are traveling with the direction of the current. It has a value of 15I_1 because of Ohms Law that states V = IR.
 
+We follow this same process for the potential drop through each resistor one by one and set the sum to 0.
 
-Descrption:
+The next loop is very similar but we go around the right side of the bridge.
 
-- there is typo on I_5 should say R_5
-- It was non-trivial to fix by the time I found it
+Our Final Loop will need to go through R_5, so we will choose a loop like so.
+
+The first term in this equation is positive because we're opposing the current. If you're wondering why the last term in the equation is negative, good catch. Based on the convention we decided on earlier this is wrong. However, when I solved this initially I used the opposite convention for how the current splits and travels through R_5. As long as you decide on a convention beforehand and don't get them mixed up like me, you will be set!
+
+On this subject, for the following segment where I solve the problem my two of my junction equations and the aforementioned loop equation are slightly different to reflect the different convention I chose. However, do not worry we will still get the right answer in the end.
+
+Moving on to the Algebra I will play a timelapse of how I solved it. We have 7 equations and 6 unknowns, but the final junction equation is redundant so really we have 6. The strategy is to keep using substitution with the junction equations until your 3 Loop equations that are all in terms of 3 variables. From here you make one last substation using the shorter Loop Equation. Then you can use elimination between the two very similar Loop Equations. Most Problems aren't this bad in the Algebra, but you can always use tools to speed this up as you're doing homework. However, depending on your teacher they may expect you to do it by hand on your test. 
+
+Notes:
+
 
 ffmpeg -i loops.mp40001-0960.mkv -i 365-frame.tga -filter_complex "[1][0]overlay=0:0" output.mp4
 
 ffmpeg -framerate 60 -i loops-vid%04d.png -i 365-frame.ga
 -filter_complex "[0]format=rgba[fg];[1]format=rgba[bg];[bg][fg]overlay=0:0:format=auto" \
 output.mp4
-
-
-Notes:
 
 - I need to generate the pngs for each term and also each equation
 - Place the equation to see how each term needs to be then I can do the motion graphics to move it there or whatever
