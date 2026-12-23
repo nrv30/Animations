@@ -1,0 +1,8 @@
+Makefile
+*.bmp
+*.exe
+approach.md
+Click-Track
+output
+stb_ds.h
+test.c
